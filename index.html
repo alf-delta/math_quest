@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATH QUEST ✕</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #5dfc5d;
+  --dark-green: #1a8c1a;
+  --gold: #ffd700;
+  --dark-gold: #b8860b;
+  --red: #ff4444;
+  --blue: #44aaff;
+  --bg: #0a0a18;
+  --panel: #12122a;
+  --panel2: #1a1a35;
+  --border: #3a3a7a;
+  --text: #e8e8ff;
+  --px: 4px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: 'Press Start 2P', monospace;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+/* Stars */
+#stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  max-width: 580px;
+  padding: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+.screen.active { display: flex; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--panel);
+  border: var(--px) solid var(--green);
+  box-shadow: var(--px) var(--px) 0 var(--dark-green), 0 0 24px rgba(93,252,93,0.12);
+  padding: 20px;
+  width: 100%;
+}
+.panel-gold {
+  background: var(--panel);
+  border: var(--px) solid var(--gold);
+  box-shadow: var(--px) var(--px) 0 var(--dark-gold), 0 0 24px rgba(255,215,0,0.12);
+  padding: 20px;
+  width: 100%;
+}
+.panel-red {
+  background: var(--panel);
+  border: var(--px) solid var(--red);
+  box-shadow: var(--px) var(--px) 0 #8b0000, 0 0 24px rgba(255,68,68,0.12);
+  padding: 20px;
+  width: 100%;
+}
+
+/* ── BUTTON ── */
+.btn {
+  background: var(--green);
+  color: #000;
+  border: var(--px) solid #000;
+  box-shadow: var(--px) var(--px) 0 #000;
+  padding: 12px 18px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-block;
+  user-select: none;
+  letter-spacing: 1px;
+  transition: filter 0.1s;
+  white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.btn-gold { background: var(--gold); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-gray { background: #333; color: #aaa; border-color: #555; box-shadow: 4px 4px 0 #111; }
+
+/* ── TITLE ── */
+.big-title {
+  font-size: 32px;
+  color: var(--green);
+  text-shadow: 4px 4px 0 var(--dark-green), 0 0 30px rgba(93,252,93,0.5);
+  text-align: center;
+  letter-spacing: 6px;
+  line-height: 1.5;
+}
+
+/* ── INPUT ── */
+input[type="text"], input[type="number"] {
+  background: #06060f;
+  border: var(--px) solid var(--green);
+  color: var(--green);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  padding: 12px 14px;
+  width: 100%;
+  outline: none;
+  caret-color: var(--green);
+}
+input:focus { box-shadow: 0 0 0 2px var(--green); }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ── PIXEL DIVIDER ── */
+.divider {
+  height: 4px;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, var(--green) 0 8px, transparent 8px 12px);
+  margin: 14px 0;
+  opacity: 0.4;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  height: 18px;
+  background: #111;
+  border: 2px solid #333;
+  width: 100%;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--green) 0 12px, var(--dark-green) 12px 14px);
+  transition: width 0.35s ease;
+}
+
+/* ── SCORE GRID ── */
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.score-cell {
+  background: #0a0a18;
+  border: 2px solid #2a2a4a;
+  padding: 10px;
+  text-align: center;
+}
+.score-label { font-size: 7px; color: #666; margin-bottom: 6px; letter-spacing: 1px; }
+.score-value { font-size: 18px; color: var(--gold); }
+
+/* ── QUESTION ── */
+.q-text {
+  font-size: 42px;
+  color: var(--gold);
+  text-shadow: 4px 4px 0 var(--dark-gold);
+  text-align: center;
+  padding: 16px 0;
+  letter-spacing: 4px;
+}
+.a-input {
+  font-size: 28px !important;
+  text-align: center;
+  max-width: 180px;
+  display: block;
+  margin: 0 auto;
+  letter-spacing: 4px;
+}
+.feedback-text {
+  min-height: 22px;
+  font-size: 10px;
+  text-align: center;
+  margin-top: 10px;
+  letter-spacing: 1px;
+}
+
+/* ── TIMER ── */
+.timer {
+  font-size: 22px;
+  color: var(--green);
+  text-shadow: 0 0 12px rgba(93,252,93,0.7);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+}
+
+/* ── LEADERBOARD ROW ── */
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 2px solid #2a2a4a;
+  margin-bottom: 4px;
+  font-size: 8px;
+}
+.lb-row.lb-current { border-color: var(--gold); background: rgba(255,215,0,0.07); }
+.lb-row.lb-top { border-color: var(--green); background: rgba(93,252,93,0.05); }
+
+/* ── ERROR TAGS ── */
+.error-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.etag {
+  padding: 3px 7px;
+  font-size: 8px;
+  border: 2px solid var(--red);
+  color: var(--red);
+  background: rgba(255,68,68,0.1);
+}
+.etag.improved { border-color: var(--green); color: var(--green); background: rgba(93,252,93,0.1); }
+.etag.worse    { border-color: var(--red);   color: var(--red);   background: rgba(255,68,68,0.1); }
+
+/* ── POPUP ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+  overflow-y: auto;
+}
+.popup-inner {
+  width: 100%;
+  max-width: 560px;
+  animation: slideDown 0.25s ease;
+}
+
+/* ── VERSUS BLOCK ── */
+.versus-grid {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+  margin: 12px 0;
+}
+.versus-card {
+  border: 2px solid #3a3a6a;
+  padding: 10px 8px;
+  background: rgba(255,255,255,0.03);
+}
+.versus-card.you { border-color: var(--green); background: rgba(93,252,93,0.07); }
+.versus-card.past { border-color: #666; background: rgba(255,255,255,0.03); }
+.vc-label { font-size: 7px; color: #666; margin-bottom: 4px; }
+.vc-name { font-size: 9px; color: var(--text); margin-bottom: 6px; }
+.vc-time { font-size: 12px; color: var(--gold); margin-bottom: 3px; }
+.vc-acc  { font-size: 9px; color: #aaa; }
+
+/* ── ANIMATIONS ── */
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+@keyframes shake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+@keyframes blink  { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes slideDown { from{transform:translateY(-24px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes popIn { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes twinkle { 0%,100%{opacity:0.2} 50%{opacity:0.9} }
+
+.bounce { animation: bounce 1.2s infinite; }
+.shake  { animation: shake 0.3s; }
+.pop-in { animation: popIn 0.3s ease; }
+
+.cursor::after { content:'█'; animation: blink 1s infinite; }
+
+/* ── HINT ── */
+@keyframes hint-pulse {
+  0%,100% { box-shadow: var(--px) var(--px) 0 var(--dark-gold), 0 0 8px rgba(255,215,0,0.4); }
+  50%      { box-shadow: var(--px) var(--px) 0 var(--dark-gold), 0 0 22px rgba(255,215,0,0.9); }
+}
+.hint-btn-wrap {
+  display: none;
+  text-align: center;
+  animation: slideDown 0.3s ease;
+}
+.hint-btn-inner {
+  display: inline-block;
+  animation: hint-pulse 1.4s infinite;
+}
+.hint-panel {
+  display: none;
+  animation: slideDown 0.25s ease;
+}
+.hint-grid-row {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 3px;
+  align-items: center;
+}
+.hint-block { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ── PIXEL CHARACTER (CSS art) ── */
+.pixel-char {
+  display: grid;
+  grid-template-columns: repeat(8,8px);
+  grid-template-rows: repeat(8,8px);
+  gap: 0;
+  image-rendering: pixelated;
+}
+.pixel-char .px { width:8px; height:8px; }
+
+/* ── STREAK BADGE ── */
+.streak-badge {
+  background: var(--gold);
+  color: #000;
+  padding: 2px 8px;
+  font-size: 9px;
+  display: inline-block;
+}
+
+/* ── STARS on bg ── */
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle var(--dur, 3s) infinite var(--delay, 0s);
+}
+
+/* ── TABLE SELECT ── */
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.table-btn {
+  background: #0a0a18;
+  border: var(--px) solid #2a2a4a;
+  color: #444;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  padding: 10px 0 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.1s;
+  user-select: none;
+  position: relative;
+  line-height: 1;
+}
+.table-btn .diff-dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+.table-btn .diff-dot {
+  width: 4px;
+  height: 4px;
+}
+.table-btn .diff-dot.lit  { opacity: 1; }
+.table-btn .diff-dot.dim  { opacity: 0.18; }
+.table-btn .check-mark {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 8px;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.table-btn.selected .check-mark { opacity: 1; }
+.table-btn:active { transform: translate(2px,2px); box-shadow: none; }
+
+/* ── CHALLENGE LEVEL CARD ── */
+.challenge-card {
+  border: var(--px) solid #3a3a7a;
+  background: #06060f;
+  padding: 14px 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  animation: popIn 0.2s ease;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.challenge-empty {
+  font-size: 8px;
+  color: #444;
+  letter-spacing: 1px;
+}
+.challenge-emoji { font-size: 28px; line-height: 1; margin-bottom: 6px; }
+.challenge-title { font-size: 11px; letter-spacing: 2px; margin-bottom: 6px; }
+.challenge-stars { display: flex; gap: 3px; justify-content: center; margin-bottom: 4px; }
+.challenge-star  { width: 10px; height: 10px; }
+.challenge-hint  { font-size: 7px; color: #555; letter-spacing: 1px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:400px) {
+  .big-title { font-size: 22px; }
+  .q-text { font-size: 32px; }
+  .score-grid { grid-template-columns: 1fr; }
+  .versus-grid { grid-template-columns: 1fr 28px 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div id="app">
+
+  <!-- ████ SCREEN: NAME ████ -->
+  <div id="screen-name" class="screen active">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div class="big-title" style="margin-bottom:6px;">✕ MATH<br>QUEST ✕</div>
+      <div style="font-size:8px; color:#555; letter-spacing:2px;">MULTIPLICATION TABLE</div>
+      <div class="divider" style="width:240px; margin:14px auto;"></div>
+      <div style="font-size:56px;" class="bounce">🧮</div>
+    </div>
+
+    <div class="panel" style="max-width:440px;">
+      <div style="font-size:9px; color:#666; margin-bottom:10px; letter-spacing:1px;">WHAT'S YOUR NAME?</div>
+      <input type="text" id="name-input" placeholder="ENTER NAME..." maxlength="12"
+             autocomplete="off" spellcheck="false" style="font-size:18px; letter-spacing:3px;">
+      <div style="height:14px;"></div>
+      <button class="btn" style="width:100%; font-size:13px; padding:16px;" onclick="startNewPlayer()">
+        ▶ &nbsp;START GAME
+      </button>
+    </div>
+
+    <div style="margin-top:14px; font-size:7px; color:#333; text-align:center;">
+      PRESS ENTER OR THE BUTTON
+    </div>
+
+    <!-- Minecraft-style block decoration -->
+    <div style="display:flex; gap:4px; margin-top:24px; opacity:0.4;">
+      <div style="width:14px;height:14px;background:#5d8a27;"></div>
+      <div style="width:14px;height:14px;background:#7ab33a;"></div>
+      <div style="width:14px;height:14px;background:#8b5e3c;"></div>
+      <div style="width:14px;height:14px;background:#8b5e3c;"></div>
+      <div style="width:14px;height:14px;background:#7ab33a;"></div>
+      <div style="width:14px;height:14px;background:#5d8a27;"></div>
+      <div style="width:14px;height:14px;background:#8b5e3c;"></div>
+      <div style="width:14px;height:14px;background:#5d8a27;"></div>
+    </div>
+  </div>
+
+  <!-- ████ SCREEN: SELECT TABLES ████ -->
+  <div id="screen-select" class="screen">
+    <div style="text-align:center; margin-bottom:16px;">
+      <div style="font-size:11px; color:var(--green); letter-spacing:3px; margin-bottom:6px;">CHOOSE YOUR TABLES</div>
+      <div style="font-size:7px; color:#555; letter-spacing:1px;">TAP TO SELECT — HARDER TABLES = MORE GLORY</div>
+    </div>
+
+    <div class="panel" style="max-width:440px;">
+      <!-- Difficulty legend -->
+      <div style="display:flex; gap:10px; justify-content:center; margin-bottom:10px; flex-wrap:wrap;">
+        <span style="font-size:6px; color:#5dfc5d; letter-spacing:1px;">■ EASY</span>
+        <span style="font-size:6px; color:#44ffdd; letter-spacing:1px;">■ MEDIUM</span>
+        <span style="font-size:6px; color:#ffd700; letter-spacing:1px;">■ TRICKY</span>
+        <span style="font-size:6px; color:#ff9944; letter-spacing:1px;">■ HARD</span>
+        <span style="font-size:6px; color:#ff4444; letter-spacing:1px;">■ BEAST</span>
+      </div>
+
+      <div class="table-grid" id="table-grid">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Challenge level display -->
+      <div class="challenge-card" id="challenge-card">
+        <div class="challenge-empty">SELECT TABLES ABOVE</div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-gray" style="flex:1; font-size:9px; padding:10px;" onclick="selectAllTables()">SELECT ALL</button>
+        <button class="btn btn-gray" style="flex:1; font-size:9px; padding:10px;" onclick="clearAllTables()">CLEAR ALL</button>
+      </div>
+      <button class="btn btn-gold" id="start-btn" style="width:100%; font-size:13px; padding:16px;" onclick="startGameFromSelect()">
+        ▶ &nbsp;START!
+      </button>
+      <div id="select-error" style="min-height:16px; font-size:8px; color:var(--red); text-align:center; margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ████ SCREEN: GAME ████ -->
+  <div id="screen-game" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:10px;">
+      <div class="timer" id="g-timer">00:00</div>
+      <div style="font-size:9px; color:#555;" id="g-counter">1 / 20</div>
+      <div style="font-size:9px; text-align:right; line-height:1.8;">
+        <span style="color:var(--green);" id="g-correct">✓ 0</span>
+        <span style="color:var(--red); margin-left:10px;" id="g-wrong">✗ 0</span>
+      </div>
+    </div>
+
+    <div class="progress-bar" style="margin-bottom:14px;">
+      <div class="progress-fill" id="g-progress" style="width:0%"></div>
+    </div>
+
+    <div class="panel" id="q-panel" style="text-align:center;">
+      <div style="font-size:8px; color:#555; letter-spacing:2px; margin-bottom:4px;">WHAT IS THE ANSWER?</div>
+      <div class="q-text" id="q-text">? × ? = ?</div>
+      <input type="number" id="a-input" class="a-input" placeholder="?" autocomplete="off" inputmode="numeric">
+      <div class="feedback-text" id="g-feedback"></div>
+    </div>
+
+    <div style="margin-top:12px; text-align:center; font-size:9px; min-height:20px;">
+      <span style="color:#555;">STREAK: </span>
+      <span id="g-streak" style="color:var(--gold);">0</span>
+    </div>
+
+    <!-- HINT BUTTON (appears after 6s) -->
+    <div class="hint-btn-wrap" id="hint-btn-wrap">
+      <div class="hint-btn-inner">
+        <button class="btn btn-gold" style="font-size:10px; padding:10px 22px;" onclick="showHint()">
+          💡 &nbsp;HINT
+        </button>
+      </div>
+    </div>
+
+    <!-- HINT PANEL -->
+    <div class="hint-panel" id="hint-panel"></div>
+
+    <!-- REVEAL ANSWER BUTTON (appears 15s after hint) -->
+    <div id="reveal-btn-wrap" style="display:none; text-align:center; animation:slideDown 0.3s ease;">
+      <button class="btn" style="background:#7a44cc; border-color:#3a1a6a; box-shadow:4px 4px 0 #2a0a4a; color:#fff; font-size:10px; padding:10px 22px;" onclick="revealAnswer()">
+        👁 &nbsp;SHOW ANSWER
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ████ SCREEN: FIRST RESULT ████ -->
+  <div id="screen-first" class="screen">
+    <div style="text-align:center; margin-bottom:12px;">
+      <div style="font-size:48px;" class="bounce" id="fr-trophy">🏆</div>
+      <div style="font-size:18px; color:var(--green); text-shadow:3px 3px 0 var(--dark-green); margin-top:8px; letter-spacing:3px;">ROUND<br>COMPLETE!</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel" style="margin-bottom:14px;">
+      <div class="score-grid">
+        <div class="score-cell">
+          <div class="score-label">TIME</div>
+          <div class="score-value" id="fr-time">--:--</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">ACCURACY</div>
+          <div class="score-value" id="fr-acc">--%</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">CORRECT</div>
+          <div class="score-value" id="fr-correct">--</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-label">MISTAKES</div>
+          <div class="score-value" id="fr-wrong">--</div>
+        </div>
+      </div>
+      <div id="fr-errors" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="panel-gold" style="text-align:center;">
+      <div style="font-size:10px; color:var(--gold); margin-bottom:8px; letter-spacing:1px;">
+        ⚔ &nbsp;YOUR SCORE IS SAVED!
+      </div>
+      <div style="font-size:8px; color:#777; margin-bottom:16px; line-height:2.2;">
+        PLAY AGAIN AND BEAT<br>YOUR PAST SELF!
+      </div>
+      <button class="btn btn-gold" style="width:100%; font-size:13px; padding:14px;" onclick="playAgain()">
+        ⚡ &nbsp;PLAY AGAIN
+      </button>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ████ TOURNAMENT OVERLAY ████ -->
+<div id="tournament-overlay" class="overlay" style="display:none;">
+  <div class="popup-inner">
+    <div class="panel-gold" id="t-panel">
+
+      <!-- Header -->
+      <div style="text-align:center; margin-bottom:14px;">
+        <div style="font-size:40px;" id="t-trophy" class="pop-in">🏆</div>
+        <div style="font-size:15px; letter-spacing:3px; margin:8px 0;" id="t-title">RESULTS</div>
+        <div style="font-size:7px; color:#666;" id="t-subtitle">SESSION #1</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Versus -->
+      <div class="versus-grid">
+        <div class="versus-card you">
+          <div class="vc-label">YOU NOW</div>
+          <div class="vc-name" id="t-you-name">—</div>
+          <div class="vc-time" id="t-you-time">--:--</div>
+          <div class="vc-acc" id="t-you-acc">--/20</div>
+        </div>
+        <div style="text-align:center; font-size:18px; color:#555;">⚔</div>
+        <div class="versus-card past">
+          <div class="vc-label">FROM THE PAST</div>
+          <div class="vc-name" id="t-past-name">— 👻</div>
+          <div class="vc-time" id="t-past-time">--:--</div>
+          <div class="vc-acc" id="t-past-acc">--/20</div>
+        </div>
+      </div>
+
+      <!-- Result message -->
+      <div id="t-message" style="margin:14px 0; text-align:center; font-size:9px; line-height:2.2;"></div>
+
+      <!-- Error diff -->
+      <div id="t-error-diff" style="margin-bottom:14px;"></div>
+
+      <div class="divider"></div>
+
+      <!-- Leaderboard -->
+      <div style="font-size:8px; color:#666; margin-bottom:8px; letter-spacing:1px;">📊 &nbsp;GAME HISTORY:</div>
+      <div id="t-leaderboard"></div>
+
+      <div style="height:14px;"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-gold" style="flex:1; font-size:10px; padding:12px;" onclick="playAgain()">
+          ▶ PLAY AGAIN
+        </button>
+        <button class="btn btn-gray" style="flex:1; font-size:10px; padding:12px;" onclick="closeTournament()">
+          ✕ CLOSE
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STARS BACKGROUND
+// ══════════════════════════════════════════
+(function() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    const size = Math.random() > 0.85 ? 2 : 1;
+    const dur = (2 + Math.random() * 4).toFixed(1);
+    const del = (Math.random() * 5).toFixed(1);
+    s.className = 'star';
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${dur}s;--delay:${del}s;opacity:${0.2+Math.random()*0.5};`;
+    c.appendChild(s);
+  }
+})();
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let playerName = '';
+let timerInterval = null;
+let timerSecs = 0;
+let questions = [];
+let qIndex = 0;
+let correct = 0;
+let wrong = 0;
+let streak = 0;
+let sessionErrors = {}; // key "a×b" -> count
+let answered = false;
+let hintTimer = null;
+let hintVisible = false;
+let answerTimer = null;
+const TOTAL = 20;
+let selectedTables = new Set([2,3,4,5,6,7,8,9]); // default: all
+
+// ══════════════════════════════════════════
+// AUDIO  (8-bit Web Audio)
+// ══════════════════════════════════════════
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function tone(freq, dur, type = 'square', vol = 0.08) {
+  try {
+    const ctx = getAudio();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+function sfxCorrect() { tone(523,0.08); setTimeout(()=>tone(784,0.1),90); }
+function sfxWrong()   { tone(180,0.25,'sawtooth',0.06); }
+function sfxComplete() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(()=>tone(f,0.15),i*130));
+}
+function sfxStreak() {
+  [784,880,1047].forEach((f,i) => setTimeout(()=>tone(f,0.1),i*80));
+}
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+function storKey() { return 'mq_' + playerName.toLowerCase().replace(/\s+/g,'_'); }
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(storKey()) || '{"sessions":[]}'); }
+  catch(e) { return {sessions:[]}; }
+}
+function saveData(d) { localStorage.setItem(storKey(), JSON.stringify(d)); }
+function pushSession(s) {
+  const d = loadData(); d.sessions.push(s); saveData(d); return d;
+}
+
+// ══════════════════════════════════════════
+// SCREEN
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// NAME SCREEN
+// ══════════════════════════════════════════
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startNewPlayer();
+});
+
+function startNewPlayer() {
+  const inp = document.getElementById('name-input');
+  const val = inp.value.trim().toUpperCase().slice(0, 12);
+  if (!val) {
+    inp.style.borderColor = 'var(--red)';
+    inp.placeholder = 'ENTER NAME!';
+    inp.classList.add('shake');
+    setTimeout(() => {
+      inp.style.borderColor = ''; inp.placeholder = 'ENTER NAME...';
+      inp.classList.remove('shake');
+    }, 800);
+    return;
+  }
+  playerName = val;
+  showSelectScreen();
+}
+
+// ══════════════════════════════════════════
+// TABLE DIFFICULTY  (research-based, 1=easiest 5=hardest)
+// Source: Ashcraft & Christy 1995; Campbell & Graham 1985
+// ══════════════════════════════════════════
+const TABLE_DIFF = { 2:1, 5:1, 3:2, 4:2, 9:3, 6:4, 8:4, 7:5 };
+const DIFF_COLOR = { 1:'#5dfc5d', 2:'#44ffdd', 3:'#ffd700', 4:'#ff9944', 5:'#ff4444' };
+const DIFF_SHADOW= { 1:'#1a8c1a', 2:'#1a7060', 3:'#b8860b', 4:'#8b3a00', 5:'#8b0000' };
+
+const CHALLENGE_LEVELS = [
+  { min:0,  max:0,  title: null },
+  { min:1,  max:3,  title:'MATH SPROUT',         emoji:'🌱', color:'#5dfc5d', hint:'NICE AND EASY — GOOD START!' },
+  { min:4,  max:6,  title:'NUMBER SCOUT',         emoji:'🔭', color:'#44ffdd', hint:'EXPLORING THE TIMES TABLES!' },
+  { min:7,  max:10, title:'TIMES RANGER',          emoji:'🏹', color:'#ffd700', hint:'YOU KNOW YOUR WAY AROUND!' },
+  { min:11, max:14, title:'MATH KNIGHT',           emoji:'⚔️',  color:'#ffd700', hint:'READY FOR A REAL CHALLENGE!' },
+  { min:15, max:17, title:'DIGIT WARRIOR',         emoji:'🗡️',  color:'#ff9944', hint:'ONLY THE BRAVE DARE THIS!' },
+  { min:18, max:21, title:'MULTIPLICATION LORD',   emoji:'👑', color:'#ff9944', hint:'SERIOUS POWER LEVEL!' },
+  { min:22, max:22, title:'GRAND MATH WIZARD',     emoji:'⚡', color:'#ff4444', hint:'ALL TABLES — TRUE LEGEND!' },
+];
+
+function getChallengeLevel() {
+  const score = [...selectedTables].reduce((s, n) => s + TABLE_DIFF[n], 0);
+  return CHALLENGE_LEVELS.slice(1).find(l => score >= l.min && score <= l.max) || null;
+}
+
+// ══════════════════════════════════════════
+// TABLE SELECT SCREEN
+// ══════════════════════════════════════════
+function showSelectScreen() {
+  renderTableGrid();
+  updateChallengeCard();
+  showScreen('screen-select');
+  document.getElementById('select-error').textContent = '';
+}
+
+function renderTableGrid() {
+  const grid = document.getElementById('table-grid');
+  grid.innerHTML = '';
+  for (let n = 2; n <= 9; n++) {
+    const d = TABLE_DIFF[n];
+    const col = DIFF_COLOR[d];
+    const shad = DIFF_SHADOW[d];
+    const sel = selectedTables.has(n);
+    const btn = document.createElement('button');
+    btn.className = 'table-btn' + (sel ? ' selected' : '');
+    if (sel) {
+      btn.style.borderColor = col;
+      btn.style.color = col;
+      btn.style.boxShadow = `4px 4px 0 ${shad}`;
+    }
+    // Difficulty dots
+    let dotsHtml = '<div class="diff-dots">';
+    for (let i = 1; i <= 5; i++) {
+      dotsHtml += `<div class="diff-dot ${i<=d?'lit':'dim'}" style="background:${col};"></div>`;
+    }
+    dotsHtml += '</div>';
+    btn.innerHTML = `<span class="check-mark" style="color:${col};">✓</span>${n}×${dotsHtml}`;
+    btn.onclick = () => toggleTable(n, btn);
+    grid.appendChild(btn);
+  }
+}
+
+function toggleTable(n, btn) {
+  if (selectedTables.has(n)) {
+    selectedTables.delete(n);
+    btn.classList.remove('selected');
+    btn.style.borderColor = '';
+    btn.style.color = '';
+    btn.style.background = '';
+    btn.style.boxShadow = '';
+  } else {
+    selectedTables.add(n);
+    const d = TABLE_DIFF[n];
+    const col = DIFF_COLOR[d];
+    btn.classList.add('selected');
+    btn.style.borderColor = col;
+    btn.style.color = col;
+    btn.style.boxShadow = `4px 4px 0 ${DIFF_SHADOW[d]}`;
+  }
+  updateChallengeCard();
+  document.getElementById('select-error').textContent = '';
+}
+
+function updateChallengeCard() {
+  const card = document.getElementById('challenge-card');
+  const lvl = getChallengeLevel();
+  if (!lvl) {
+    card.innerHTML = '<div class="challenge-empty">SELECT TABLES ABOVE</div>';
+    card.style.borderColor = '#3a3a7a';
+    return;
+  }
+  // rank 1..7 among real levels (index in CHALLENGE_LEVELS starting from 1)
+  const rank = CHALLENGE_LEVELS.indexOf(lvl); // 1..7
+  const stars = Math.round(rank / 7 * 5);
+  let starsHtml = '<div class="challenge-stars">';
+  for (let i = 1; i <= 5; i++) {
+    starsHtml += `<div class="challenge-star" style="background:${i<=stars?lvl.color:'#222'};"></div>`;
+  }
+  starsHtml += '</div>';
+  card.innerHTML = `
+    <div class="challenge-emoji">${lvl.emoji}</div>
+    <div class="challenge-title" style="color:${lvl.color};">${lvl.title}</div>
+    ${starsHtml}
+    <div class="challenge-hint">${lvl.hint}</div>`;
+  card.style.borderColor = lvl.color;
+  card.style.boxShadow = `4px 4px 0 #000, 0 0 18px ${lvl.color}33`;
+}
+
+function selectAllTables() {
+  for (let n = 2; n <= 9; n++) selectedTables.add(n);
+  renderTableGrid();
+  updateChallengeCard();
+}
+
+function clearAllTables() {
+  selectedTables.clear();
+  renderTableGrid();
+  updateChallengeCard();
+}
+
+function startGameFromSelect() {
+  if (selectedTables.size === 0) {
+    document.getElementById('select-error').textContent = 'PICK AT LEAST ONE TABLE!';
+    const btn = document.getElementById('start-btn');
+    btn.classList.add('shake');
+    setTimeout(() => btn.classList.remove('shake'), 350);
+    return;
+  }
+  showScreen('screen-game');
+  startGame();
+}
+
+// ══════════════════════════════════════════
+// GAME
+// ══════════════════════════════════════════
+function genQuestions() {
+  const tables = [...selectedTables];
+  const pairs = [];
+  for (const a of tables)
+    for (let b = 2; b <= 9; b++)
+      pairs.push([a, b]);
+  // Fisher-Yates shuffle
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  // If fewer pairs than TOTAL — repeat to fill
+  const result = [];
+  while (result.length < TOTAL) {
+    result.push(...pairs);
+  }
+  return result.slice(0, TOTAL);
+}
+
+function startGame() {
+  questions = genQuestions();
+  qIndex = 0; correct = 0; wrong = 0; streak = 0;
+  sessionErrors = {}; answered = false;
+  clearInterval(timerInterval);
+  timerSecs = 0; updateTimer();
+  timerInterval = setInterval(() => { timerSecs++; updateTimer(); }, 1000);
+  renderQuestion();
+  setTimeout(() => document.getElementById('a-input').focus(), 100);
+}
+
+function updateTimer() {
+  const m = String(Math.floor(timerSecs/60)).padStart(2,'0');
+  const s = String(timerSecs%60).padStart(2,'0');
+  document.getElementById('g-timer').textContent = m+':'+s;
+}
+
+function renderQuestion() {
+  const [a, b] = questions[qIndex];
+  document.getElementById('q-text').textContent = a + ' × ' + b + ' = ?';
+  document.getElementById('a-input').value = '';
+  document.getElementById('g-feedback').textContent = '';
+  document.getElementById('g-feedback').style.color = '';
+  document.getElementById('g-counter').textContent = (qIndex+1) + ' / ' + TOTAL;
+  document.getElementById('g-correct').textContent = '✓ ' + correct;
+  document.getElementById('g-wrong').textContent   = '✗ ' + wrong;
+  document.getElementById('g-streak').textContent  = streak >= 3 ? streak + ' 🔥' : streak;
+  document.getElementById('g-progress').style.width = (qIndex / TOTAL * 100) + '%';
+  document.getElementById('q-panel').style.background = '';
+  answered = false;
+  clearHint();
+  startHintTimer();
+  document.getElementById('a-input').focus();
+}
+
+// Auto-submit on correct; Enter submits anything
+document.getElementById('a-input').addEventListener('input', function() {
+  if (answered) return;
+  resetHintTimer();
+  const val = parseInt(this.value);
+  if (isNaN(val)) return;
+  const [a,b] = questions[qIndex];
+  if (val === a*b) submitAnswer();
+});
+document.getElementById('a-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitAnswer();
+});
+
+function submitAnswer() {
+  if (answered) return;
+  const inp = document.getElementById('a-input');
+  const val = parseInt(inp.value);
+  if (isNaN(val) || inp.value === '') return;
+
+  const [a, b] = questions[qIndex];
+  const ans = a * b;
+  answered = true;
+  clearHintTimer();
+
+  if (val === ans) {
+    correct++; streak++;
+    document.getElementById('q-panel').style.background = 'rgba(93,252,93,0.12)';
+    const msgs = ['CORRECT! ✓','EXCELLENT! ✓','KEEP IT UP! ✓','SUPER! ✓','WELL DONE! ✓','AWESOME! ✓'];
+    const fb = document.getElementById('g-feedback');
+    if (streak >= 3) {
+      fb.textContent = '🔥 STREAK ' + streak + '!';
+      fb.style.color = 'var(--gold)';
+      sfxStreak();
+    } else {
+      fb.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+      fb.style.color = 'var(--green)';
+      sfxCorrect();
+    }
+    setTimeout(nextQ, 520);
+  } else {
+    wrong++; streak = 0;
+    const key = a+'×'+b;
+    sessionErrors[key] = (sessionErrors[key]||0) + 1;
+    document.getElementById('q-panel').style.background = 'rgba(255,68,68,0.1)';
+    document.getElementById('q-panel').classList.add('shake');
+    setTimeout(() => document.getElementById('q-panel').classList.remove('shake'), 350);
+    const fb = document.getElementById('g-feedback');
+    fb.textContent = '✗ WRONG.  ANSWER: ' + ans;
+    fb.style.color = 'var(--red)';
+    sfxWrong();
+    setTimeout(nextQ, 1100);
+  }
+}
+
+function nextQ() {
+  qIndex++;
+  if (qIndex >= TOTAL) endGame();
+  else renderQuestion();
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  sfxComplete();
+  const session = {
+    ts: Date.now(),
+    date: new Date().toLocaleDateString('en-US'),
+    time: timerSecs,
+    correct, wrong,
+    total: TOTAL,
+    errors: {...sessionErrors}
+  };
+  const data = pushSession(session);
+  const sessions = data.sessions;
+  if (sessions.length === 1) showFirstResult(session);
+  else showTournament(session, sessions);
+}
+
+// ══════════════════════════════════════════
+// FIRST RESULT
+// ══════════════════════════════════════════
+function showFirstResult(s) {
+  const acc = Math.round(s.correct/s.total*100);
+  document.getElementById('fr-time').textContent    = fmt(s.time);
+  document.getElementById('fr-acc').textContent     = acc + '%';
+  document.getElementById('fr-correct').textContent = s.correct + '/20';
+  document.getElementById('fr-wrong').textContent   = s.wrong;
+  document.getElementById('fr-trophy').textContent  = acc===100 ? '🌟' : acc>=80 ? '🏆' : acc>=60 ? '🥈' : '🥉';
+
+  const errKeys = Object.keys(s.errors);
+  const errDiv  = document.getElementById('fr-errors');
+  if (errKeys.length === 0) {
+    errDiv.innerHTML = '<div style="font-size:9px;color:var(--green);text-align:center;padding:8px;">🌟 ZERO MISTAKES! PERFECT!</div>';
+  } else {
+    errDiv.innerHTML = '<div style="font-size:7px;color:#666;margin-bottom:6px;letter-spacing:1px;">PRACTICE THESE:</div>'
+      + '<div class="error-list">' + errKeys.map(k=>`<div class="etag">${k}</div>`).join('') + '</div>';
+  }
+  showScreen('screen-first');
+}
+
+// ══════════════════════════════════════════
+// TOURNAMENT BOARD
+// ══════════════════════════════════════════
+function showTournament(cur, all) {
+  // Best previous session
+  const prev = all.slice(0, -1);
+  const best = prev.reduce((b,s) => {
+    if (!b) return s;
+    if (s.correct > b.correct) return s;
+    if (s.correct === b.correct && s.time < b.time) return s;
+    return b;
+  }, null);
+
+  const timeDiff = best.time - cur.time;  // +→ we faster
+  const accDiff  = cur.correct - best.correct; // +→ we more correct
+  const isWin    = accDiff > 0 || (accDiff === 0 && timeDiff > 0);
+  const isTie    = accDiff === 0 && timeDiff === 0;
+
+  // Header
+  document.getElementById('t-trophy').textContent   = isWin ? '🏆' : isTie ? '🤝' : '💪';
+  document.getElementById('t-title').textContent    = isWin ? 'YOU GREW!' : isTie ? 'TIE GAME!' : "DON'T GIVE UP!";
+  document.getElementById('t-subtitle').textContent = `SESSION #${all.length}`;
+
+  // Versus cards
+  document.getElementById('t-you-name').textContent  = playerName;
+  document.getElementById('t-you-time').textContent  = fmt(cur.time);
+  document.getElementById('t-you-acc').textContent   = cur.correct + '/20 ✓';
+  document.getElementById('t-past-name').textContent = playerName + ' 👻';
+  document.getElementById('t-past-time').textContent = fmt(best.time);
+  document.getElementById('t-past-acc').textContent  = best.correct + '/20 ✓';
+
+  // Message
+  let msg = '';
+  if (isTie) {
+    msg = `<span style="color:var(--gold);">PERFECT TIE! YOU'RE EXACTLY AS GOOD AS YOUR PAST SELF!</span>`;
+  } else if (isWin) {
+    const parts = [];
+    if (timeDiff > 0) parts.push(`<span style="color:var(--green);">${timeDiff} SEC FASTER</span>`);
+    if (accDiff > 0)  parts.push(`<span style="color:var(--green);">${accDiff} MORE CORRECT</span>`);
+    msg = `🌟 PAST ${playerName} IS DEFEATED!<br>YOU ARE ${parts.join(' AND ')}!<br><span style="color:var(--gold);">AMAZING — YOU ARE GROWING!</span>`;
+  } else {
+    const parts = [];
+    if (timeDiff < 0) parts.push(`<span style="color:var(--red);">${Math.abs(timeDiff)} SEC FASTER</span>`);
+    if (accDiff < 0)  parts.push(`<span style="color:var(--red);">${Math.abs(accDiff)} MORE CORRECT</span>`);
+    const specific = Object.keys(best.errors||{}).filter(k => !cur.errors[k]);
+    const regressed = Object.keys(cur.errors||{}).filter(k => !best.errors?.[k]);
+    let extra = '';
+    if (specific.length) extra += `<br><span style="color:var(--green);font-size:8px;">FIXED: ${specific.join(', ')}</span>`;
+    if (regressed.length) extra += `<br><span style="color:var(--red);font-size:8px;">NEW MISTAKES: ${regressed.join(', ')}</span>`;
+    msg = `💪 PAST ${playerName} WAS ${parts.join(' AND ')}...<br><span style="color:var(--gold);">BUT YOU CAN DO IT! TRY AGAIN!</span>${extra}`;
+  }
+  document.getElementById('t-message').innerHTML = msg;
+
+  // Error diff
+  const prevErrs = best.errors || {};
+  const curErrs  = cur.errors  || {};
+  const allKeys  = [...new Set([...Object.keys(prevErrs),...Object.keys(curErrs)])];
+  let errHtml = '';
+  if (allKeys.length > 0) {
+    errHtml = '<div style="font-size:7px;color:#666;margin-bottom:6px;letter-spacing:1px;">MISTAKE ANALYSIS:</div><div class="error-list">';
+    allKeys.forEach(k => {
+      const p = prevErrs[k]||0, c2 = curErrs[k]||0;
+      const cls = c2 < p ? 'improved' : c2 > p ? 'worse' : '';
+      const icon = c2 < p ? ' ↓' : c2 > p ? ' ↑' : '';
+      errHtml += `<div class="etag ${cls}">${k}${icon}</div>`;
+    });
+    errHtml += '</div>';
+  } else {
+    errHtml = '<div style="font-size:9px;color:var(--green);text-align:center;padding:8px;">🌟 ZERO MISTAKES — PERFECT ROUND!</div>';
+  }
+  document.getElementById('t-error-diff').innerHTML = errHtml;
+
+  // Leaderboard
+  const sorted = [...all].sort((a,b) => b.correct-a.correct || a.time-b.time);
+  const medals = ['🥇','🥈','🥉','4.','5.','6.','7.'];
+  let lb = '';
+  sorted.slice(0, 7).forEach((s, i) => {
+    const isCur = s.ts === cur.ts;
+    const acc2  = Math.round(s.correct/s.total*100);
+    lb += `<div class="lb-row ${isCur?'lb-current':i===0?'lb-top':''}">
+      <span style="font-size:14px;">${medals[i]||'·'}</span>
+      <span style="flex:1;font-size:7px;color:#888;">${s.date}</span>
+      <span style="color:var(--gold);min-width:44px;">${fmt(s.time)}</span>
+      <span style="color:var(--green);min-width:36px;">${s.correct}/20</span>
+      <span style="color:#888;">${acc2}%</span>
+      ${isCur?'<span style="color:var(--gold);font-size:7px;">◀ YOU</span>':''}
+    </div>`;
+  });
+  document.getElementById('t-leaderboard').innerHTML = lb;
+
+  // Panel color: win→gold, lose→default
+  const tp = document.getElementById('t-panel');
+  tp.className = isWin ? 'panel-gold pop-in' : 'panel pop-in';
+
+  document.getElementById('tournament-overlay').style.display = 'flex';
+}
+
+function closeTournament() {
+  document.getElementById('tournament-overlay').style.display = 'none';
+}
+
+function playAgain() {
+  document.getElementById('tournament-overlay').style.display = 'none';
+  showSelectScreen();
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function fmt(secs) {
+  return String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0');
+}
+
+// ══════════════════════════════════════════
+// HINT SYSTEM
+// ══════════════════════════════════════════
+function startHintTimer() {
+  clearHintTimer();
+  hintVisible = false;
+  hintTimer = setTimeout(() => {
+    if (!answered) {
+      document.getElementById('hint-btn-wrap').style.display = 'block';
+    }
+  }, 6000);
+}
+
+function clearHintTimer() {
+  clearTimeout(hintTimer);
+  hintTimer = null;
+}
+
+function resetHintTimer() {
+  if (!hintVisible && !answered) {
+    clearHintTimer();
+    hintTimer = setTimeout(() => {
+      if (!answered) document.getElementById('hint-btn-wrap').style.display = 'block';
+    }, 6000);
+  }
+}
+
+function clearHint() {
+  clearHintTimer();
+  clearTimeout(answerTimer); answerTimer = null;
+  document.getElementById('hint-btn-wrap').style.display = 'none';
+  document.getElementById('hint-panel').style.display = 'none';
+  document.getElementById('hint-panel').innerHTML = '';
+  document.getElementById('reveal-btn-wrap').style.display = 'none';
+  hintVisible = false;
+}
+
+function showHint() {
+  if (answered) return;
+  hintVisible = true;
+  clearHintTimer();
+  document.getElementById('hint-btn-wrap').style.display = 'none';
+
+  const [a, b] = questions[qIndex];
+  const COLORS = ['#5dfc5d','#ffd700','#44aaff','#ff9944','#ff44cc','#aa44ff','#ff4444','#44ffdd'];
+
+  // Grid: b rows of a blocks (b × a layout)
+  let gridHtml = '<div style="display:inline-block;">';
+  for (let row = 0; row < b; row++) {
+    const color = COLORS[row % COLORS.length];
+    gridHtml += `<div class="hint-grid-row">`;
+    for (let col = 0; col < a; col++) {
+      gridHtml += `<div class="hint-block" style="background:${color};"></div>`;
+    }
+    gridHtml += `<span style="font-size:7px;color:${color};margin-left:5px;">${a}</span>`;
+    gridHtml += '</div>';
+  }
+  gridHtml += '</div>';
+
+  // Addition string (a repeated b times)
+  const addParts = Array(b).fill(a);
+  const addStr = addParts.join(' + ') + ' = ?';
+
+  const panel = document.getElementById('hint-panel');
+  panel.innerHTML = `
+    <div class="panel" style="border-color:var(--gold);box-shadow:4px 4px 0 var(--dark-gold),0 0 18px rgba(255,215,0,0.15); text-align:center;">
+      <div style="font-size:8px;color:var(--gold);margin-bottom:10px;letter-spacing:1px;">💡 THINK OF IT LIKE THIS:</div>
+      <div style="margin-bottom:12px;">${gridHtml}</div>
+      <div class="divider"></div>
+      <div style="font-size:8px;color:#888;margin-top:10px;line-height:2.2;word-break:break-all;">
+        ${a} × ${b} =<br>
+        <span style="color:var(--text);">${addStr}</span>
+      </div>
+    </div>`;
+  panel.style.display = 'block';
+
+  // After 15s show the "reveal answer" button
+  answerTimer = setTimeout(() => {
+    if (!answered) document.getElementById('reveal-btn-wrap').style.display = 'block';
+  }, 15000);
+}
+
+function revealAnswer() {
+  if (answered) return;
+  const [a, b] = questions[qIndex];
+  const ans = a * b;
+
+  // Count as a mistake (missed even with hint)
+  wrong++;
+  const key = a+'×'+b;
+  sessionErrors[key] = (sessionErrors[key]||0) + 1;
+  streak = 0;
+  answered = true;
+  clearTimeout(answerTimer);
+  document.getElementById('reveal-btn-wrap').style.display = 'none';
+
+  // Fill in the answer visually
+  const inp = document.getElementById('a-input');
+  inp.value = ans;
+  document.getElementById('q-panel').style.background = 'rgba(122,68,204,0.15)';
+  const fb = document.getElementById('g-feedback');
+  fb.textContent = '👁 ANSWER: ' + ans + '  —  REMEMBER IT!';
+  fb.style.color = '#aa77ff';
+  document.getElementById('g-wrong').textContent = '✗ ' + wrong;
+  document.getElementById('g-streak').textContent = streak;
+
+  setTimeout(nextQ, 2000);
+}
+</script>
+</body>
+</html>

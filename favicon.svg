@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+
+  <!-- Background -->
+  <rect width="16" height="16" fill="#0a0a18"/>
+
+  <!-- Green border -->
+  <rect x="0" y="0" width="16" height="1" fill="#5dfc5d"/>
+  <rect x="0" y="15" width="16" height="1" fill="#5dfc5d"/>
+  <rect x="0" y="1" width="1" height="14" fill="#5dfc5d"/>
+  <rect x="15" y="1" width="1" height="14" fill="#5dfc5d"/>
+
+  <!-- ── Letter M (cols 1–5, rows 3–10) ── -->
+  <!-- Row 3: top corners -->
+  <rect x="1" y="3" width="1" height="1" fill="#5dfc5d"/>
+  <rect x="5" y="3" width="1" height="1" fill="#5dfc5d"/>
+  <!-- Row 4: double peak -->
+  <rect x="1" y="4" width="2" height="1" fill="#5dfc5d"/>
+  <rect x="4" y="4" width="2" height="1" fill="#5dfc5d"/>
+  <!-- Row 5: inner peak -->
+  <rect x="1" y="5" width="1" height="1" fill="#5dfc5d"/>
+  <rect x="3" y="5" width="1" height="1" fill="#5dfc5d"/>
+  <rect x="5" y="5" width="1" height="1" fill="#5dfc5d"/>
+  <!-- Rows 6–10: two vertical legs -->
+  <rect x="1" y="6" width="1" height="5" fill="#5dfc5d"/>
+  <rect x="5" y="6" width="1" height="5" fill="#5dfc5d"/>
+
+  <!-- ── Letter Q (cols 8–13, rows 3–11) ── -->
+  <!-- Row 3: top arc -->
+  <rect x="9"  y="3" width="3" height="1" fill="#ffd700"/>
+  <!-- Rows 4–6: sides -->
+  <rect x="8"  y="4" width="1" height="3" fill="#ffd700"/>
+  <rect x="12" y="4" width="1" height="3" fill="#ffd700"/>
+  <!-- Row 7: bottom close + tail start -->
+  <rect x="8"  y="7" width="1" height="1" fill="#ffd700"/>
+  <rect x="11" y="7" width="2" height="1" fill="#ffd700"/>
+  <!-- Row 8: bottom arc + tail -->
+  <rect x="9"  y="8" width="2" height="1" fill="#ffd700"/>
+  <rect x="12" y="8" width="1" height="1" fill="#ffd700"/>
+  <!-- Row 9–10: tail extension -->
+  <rect x="12" y="9"  width="1" height="1" fill="#ffd700"/>
+  <rect x="13" y="10" width="1" height="1" fill="#ffd700"/>
+
+</svg>

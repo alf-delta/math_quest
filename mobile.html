@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MATH QUEST ✕</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #5dfc5d;
+  --dark-green: #1a8c1a;
+  --gold: #ffd700;
+  --dark-gold: #b8860b;
+  --red: #ff4444;
+  --bg: #0a0a18;
+  --panel: #12122a;
+  --px: 4px;
+  --text: #e8e8ff;
+  /* keypad button height adapts via JS */
+  --kbtn: 72px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: 'Press Start 2P', monospace;
+  color: var(--text);
+  touch-action: manipulation;
+}
+
+/* ── LAYOUT ── */
+#layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+}
+
+/* top game area scrolls if needed */
+#game-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 8px;
+  gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* keypad sits at the bottom, fixed height */
+#keypad-area {
+  flex-shrink: 0;
+  padding: 0 10px 10px;
+  background: var(--bg);
+  border-top: 2px solid #1a1a3a;
+}
+
+/* ── STARS ── */
+#stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle var(--dur,3s) infinite var(--delay,0s);
+}
+@keyframes twinkle { 0%,100%{opacity:0.15} 50%{opacity:0.7} }
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; height: 100%; }
+.screen.active { display: flex; }
+
+/* ── NAME SCREEN ── */
+#screen-name {
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--panel);
+  border: var(--px) solid var(--green);
+  box-shadow: var(--px) var(--px) 0 var(--dark-green), 0 0 20px rgba(93,252,93,0.1);
+  padding: 16px;
+  width: 100%;
+}
+.panel-gold {
+  background: var(--panel);
+  border: var(--px) solid var(--gold);
+  box-shadow: var(--px) var(--px) 0 var(--dark-gold), 0 0 20px rgba(255,215,0,0.1);
+  padding: 16px;
+  width: 100%;
+}
+
+/* ── BUTTON ── */
+.btn {
+  background: var(--green);
+  color: #000;
+  border: var(--px) solid #000;
+  box-shadow: var(--px) var(--px) 0 #000;
+  padding: 14px 18px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-block;
+  user-select: none;
+  letter-spacing: 1px;
+  transition: filter 0.08s;
+  white-space: nowrap;
+  width: 100%;
+  text-align: center;
+}
+.btn:active { transform: translate(4px,4px); box-shadow: none; }
+.btn-gold { background: var(--gold); }
+.btn-gray { background: #2a2a4a; color: #aaa; border-color: #444; box-shadow: 4px 4px 0 #111; }
+.btn-red  { background: var(--red); color: #fff; }
+
+/* ── BIG TITLE ── */
+.big-title {
+  font-size: 28px;
+  color: var(--green);
+  text-shadow: 4px 4px 0 var(--dark-green), 0 0 24px rgba(93,252,93,0.4);
+  text-align: center;
+  letter-spacing: 5px;
+  line-height: 1.5;
+}
+
+/* ── INPUT (name screen only) ── */
+input[type="text"] {
+  background: #06060f;
+  border: var(--px) solid var(--green);
+  color: var(--green);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  padding: 14px;
+  width: 100%;
+  outline: none;
+  caret-color: var(--green);
+  letter-spacing: 3px;
+}
+input:focus { box-shadow: 0 0 0 2px var(--green); }
+
+/* ── DIVIDER ── */
+.divider {
+  height: 4px;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, var(--green) 0 8px, transparent 8px 12px);
+  opacity: 0.35;
+  flex-shrink: 0;
+}
+
+/* ── PROGRESS ── */
+.prog-bar {
+  height: 14px;
+  background: #111;
+  border: 2px solid #2a2a4a;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.prog-fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--green) 0 12px, var(--dark-green) 12px 14px);
+  transition: width 0.3s ease;
+}
+
+/* ── HEADER ROW ── */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.timer {
+  font-size: 20px;
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(93,252,93,0.6);
+  letter-spacing: 2px;
+}
+.counter { font-size: 9px; color: #555; }
+.score-row { font-size: 9px; line-height: 2; text-align: right; }
+
+/* ── QUESTION BOX ── */
+.q-box {
+  background: var(--panel);
+  border: var(--px) solid var(--green);
+  box-shadow: var(--px) var(--px) 0 var(--dark-green);
+  padding: 14px 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.q-label { font-size: 7px; color: #444; letter-spacing: 2px; margin-bottom: 6px; }
+.q-text {
+  font-size: 36px;
+  color: var(--gold);
+  text-shadow: 3px 3px 0 var(--dark-gold);
+  letter-spacing: 4px;
+}
+
+/* ── ANSWER DISPLAY ── */
+.ans-display {
+  background: #06060f;
+  border: var(--px) solid var(--green);
+  box-shadow: var(--px) var(--px) 0 var(--dark-green), 0 0 16px rgba(93,252,93,0.15);
+  padding: 14px;
+  text-align: center;
+  font-size: 32px;
+  color: var(--green);
+  letter-spacing: 6px;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.ans-display.correct-bg { background: rgba(93,252,93,0.15); }
+.ans-display.wrong-bg   { background: rgba(255,68,68,0.15); }
+.cursor-block::after {
+  content: '█';
+  animation: blink 1s infinite;
+  font-size: 24px;
+  vertical-align: middle;
+  margin-left: 4px;
+  color: var(--green);
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ── FEEDBACK ── */
+.feedback {
+  font-size: 9px;
+  text-align: center;
+  min-height: 18px;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+/* ── STREAK ── */
+.streak-row {
+  text-align: center;
+  font-size: 9px;
+  min-height: 16px;
+  flex-shrink: 0;
+}
+
+/* ── KEYPAD ── */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+}
+.kbtn {
+  background: #1a1a35;
+  border: 3px solid #3a3a6a;
+  box-shadow: 0 4px 0 #0a0a18, 0 4px 0 #111;
+  color: var(--text);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  height: var(--kbtn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 2px;
+  transition: background 0.06s, transform 0.06s, box-shadow 0.06s;
+  position: relative;
+  letter-spacing: 0;
+}
+.kbtn:active, .kbtn.pressed {
+  background: #2a2a50;
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #0a0a18;
+}
+.kbtn.kbtn-zero  { background: #111122; }
+.kbtn.kbtn-del   { background: #1f0a0a; border-color: #5a2a2a; color: var(--red); font-size: 16px; }
+.kbtn.kbtn-del:active, .kbtn.kbtn-del.pressed { background: #2f1010; }
+.kbtn.kbtn-ok    { background: #0a1f0a; border-color: #2a5a2a; color: var(--green); font-size: 16px; }
+.kbtn.kbtn-ok:active, .kbtn.kbtn-ok.pressed  { background: #102f10; }
+
+/* ── SCORE GRID ── */
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.score-cell {
+  background: #07070f;
+  border: 2px solid #2a2a4a;
+  padding: 10px 8px;
+  text-align: center;
+}
+.score-label { font-size: 7px; color: #555; margin-bottom: 5px; letter-spacing: 1px; }
+.score-value { font-size: 20px; color: var(--gold); }
+
+/* ── ERROR TAGS ── */
+.error-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.etag {
+  padding: 4px 8px; font-size: 9px;
+  border: 2px solid var(--red); color: var(--red);
+  background: rgba(255,68,68,0.1);
+}
+.etag.improved { border-color: var(--green); color: var(--green); background: rgba(93,252,93,0.1); }
+.etag.worse    { border-color: var(--red);   color: var(--red);   background: rgba(255,68,68,0.1); }
+
+/* ── FIRST RESULT SCREEN ── */
+#screen-first {
+  overflow-y: auto;
+  padding: 16px 14px;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ── OVERLAY ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  overflow-y: auto;
+}
+.popup-sheet {
+  width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  animation: slideUp 0.28s ease;
+  padding: 14px;
+}
+@keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes popIn   { from{transform:scale(0.88);opacity:0} to{transform:scale(1);opacity:1} }
+.pop-in { animation: popIn 0.25s ease; }
+
+/* ── VERSUS ── */
+.versus-grid {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+  margin: 10px 0;
+}
+.vc {
+  border: 2px solid #3a3a6a;
+  padding: 10px 6px;
+  background: rgba(255,255,255,0.03);
+}
+.vc.you  { border-color: var(--green); background: rgba(93,252,93,0.07); }
+.vc.past { border-color: #555; }
+.vc-lbl  { font-size: 6px; color: #555; margin-bottom: 4px; }
+.vc-name { font-size: 8px; margin-bottom: 5px; }
+.vc-time { font-size: 11px; color: var(--gold); margin-bottom: 2px; }
+.vc-acc  { font-size: 8px; color: #999; }
+
+/* ── LEADERBOARD ── */
+.lb-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 8px; border: 2px solid #2a2a4a;
+  margin-bottom: 4px; font-size: 8px;
+}
+.lb-row.lb-cur { border-color: var(--gold); background: rgba(255,215,0,0.06); }
+.lb-row.lb-top { border-color: var(--green); background: rgba(93,252,93,0.04); }
+
+/* ── ANIMATIONS ── */
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes shake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.bounce { animation: bounce 1.2s infinite; }
+.shake  { animation: shake 0.28s; }
+
+/* ── HINT ── */
+@keyframes hint-pulse {
+  0%,100% { box-shadow: 4px 4px 0 var(--dark-gold), 0 0 8px rgba(255,215,0,0.4); }
+  50%      { box-shadow: 4px 4px 0 var(--dark-gold), 0 0 22px rgba(255,215,0,0.9); }
+}
+.hint-btn-wrap {
+  display: none;
+  text-align: center;
+  flex-shrink: 0;
+  animation: slideUp 0.3s ease;
+}
+.hint-btn-inner {
+  display: inline-block;
+  animation: hint-pulse 1.4s infinite;
+}
+.hint-panel {
+  display: none;
+  flex-shrink: 0;
+  animation: slideUp 0.25s ease;
+}
+.hint-grid-row { display:flex; gap:3px; margin-bottom:3px; align-items:center; }
+.hint-block { width:13px; height:13px; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- ████ NAME SCREEN ████ -->
+<div id="screen-name" class="screen active">
+  <div style="text-align:center;">
+    <div class="big-title" style="margin-bottom:8px;">✕ MATH<br>QUEST ✕</div>
+    <div style="font-size:7px; color:#444; letter-spacing:2px; margin-bottom:16px;">MULTIPLICATION TABLE</div>
+    <div style="font-size:52px;" class="bounce">🧮</div>
+  </div>
+
+  <div class="panel" style="max-width:400px;">
+    <div style="font-size:8px; color:#555; margin-bottom:10px; letter-spacing:1px;">WHAT'S YOUR NAME?</div>
+    <input type="text" id="name-input" placeholder="ENTER NAME..." maxlength="12"
+           autocomplete="off" spellcheck="false">
+    <div style="height:12px;"></div>
+    <button class="btn" style="font-size:13px; padding:16px;" onclick="startNewPlayer()">
+      ▶ &nbsp;START GAME
+    </button>
+  </div>
+
+  <div style="font-size:7px; color:#2a2a4a; text-align:center;">PRESS ENTER OR THE BUTTON</div>
+
+  <div style="display:flex; gap:4px; opacity:0.35;">
+    <div style="width:12px;height:12px;background:#5d8a27;"></div>
+    <div style="width:12px;height:12px;background:#7ab33a;"></div>
+    <div style="width:12px;height:12px;background:#8b5e3c;"></div>
+    <div style="width:12px;height:12px;background:#8b5e3c;"></div>
+    <div style="width:12px;height:12px;background:#7ab33a;"></div>
+    <div style="width:12px;height:12px;background:#5d8a27;"></div>
+  </div>
+</div>
+
+<!-- ████ GAME SCREEN ████ -->
+<div id="screen-game" class="screen" style="display:none; flex-direction:column; height:100dvh;">
+  <!-- Scrollable top -->
+  <div id="game-area">
+    <div class="header-row">
+      <div class="timer" id="g-timer">00:00</div>
+      <div class="counter" id="g-counter">1 / 20</div>
+      <div class="score-row">
+        <span style="color:var(--green);" id="g-correct">✓ 0</span>
+        <span style="color:var(--red); margin-left:8px;" id="g-wrong">✗ 0</span>
+      </div>
+    </div>
+
+    <div class="prog-bar">
+      <div class="prog-fill" id="g-progress" style="width:0%"></div>
+    </div>
+
+    <div class="q-box" id="q-panel">
+      <div class="q-label">WHAT IS THE ANSWER?</div>
+      <div class="q-text" id="q-text">? × ? = ?</div>
+    </div>
+
+    <div class="ans-display cursor-block" id="ans-display">
+      <span id="ans-val"></span>
+    </div>
+
+    <div class="feedback" id="g-feedback"></div>
+    <div class="streak-row">
+      <span style="color:#444;">STREAK: </span>
+      <span id="g-streak" style="color:var(--gold);">0</span>
+    </div>
+
+    <!-- HINT BUTTON (appears after 6s) -->
+    <div class="hint-btn-wrap" id="hint-btn-wrap">
+      <div class="hint-btn-inner">
+        <button class="btn btn-gold" style="font-size:10px; padding:11px 24px; width:auto;" onclick="showHint()">
+          💡 &nbsp;HINT
+        </button>
+      </div>
+    </div>
+
+    <!-- HINT PANEL -->
+    <div class="hint-panel" id="hint-panel"></div>
+
+    <!-- REVEAL ANSWER BUTTON (appears 15s after hint) -->
+    <div id="reveal-btn-wrap" style="display:none; text-align:center; flex-shrink:0; animation:slideUp 0.3s ease;">
+      <button class="btn" style="background:#7a44cc; border-color:#3a1a6a; box-shadow:4px 4px 0 #2a0a4a; color:#fff; font-size:10px; padding:12px 24px; width:auto;" onclick="revealAnswer()">
+        👁 &nbsp;SHOW ANSWER
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Fixed keypad -->
+  <div id="keypad-area">
+    <div class="keypad">
+      <div class="kbtn" data-key="1">1</div>
+      <div class="kbtn" data-key="2">2</div>
+      <div class="kbtn" data-key="3">3</div>
+      <div class="kbtn" data-key="4">4</div>
+      <div class="kbtn" data-key="5">5</div>
+      <div class="kbtn" data-key="6">6</div>
+      <div class="kbtn" data-key="7">7</div>
+      <div class="kbtn" data-key="8">8</div>
+      <div class="kbtn" data-key="9">9</div>
+      <div class="kbtn kbtn-del" data-key="del">⌫ DEL</div>
+      <div class="kbtn kbtn-zero" data-key="0">0</div>
+      <div class="kbtn kbtn-ok" data-key="ok">✓ OK</div>
+    </div>
+  </div>
+</div>
+
+<!-- ████ FIRST RESULT SCREEN ████ -->
+<div id="screen-first" class="screen" style="display:none;">
+  <div style="text-align:center;">
+    <div style="font-size:44px;" class="bounce" id="fr-trophy">🏆</div>
+    <div style="font-size:16px; color:var(--green); text-shadow:3px 3px 0 var(--dark-green); margin-top:8px; letter-spacing:3px;">ROUND<br>COMPLETE!</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel" style="flex-shrink:0;">
+    <div class="score-grid">
+      <div class="score-cell">
+        <div class="score-label">TIME</div>
+        <div class="score-value" id="fr-time">--:--</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">ACCURACY</div>
+        <div class="score-value" id="fr-acc">--%</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">CORRECT</div>
+        <div class="score-value" id="fr-correct">--</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-label">MISTAKES</div>
+        <div class="score-value" id="fr-wrong">--</div>
+      </div>
+    </div>
+    <div id="fr-errors" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="panel-gold" style="text-align:center; flex-shrink:0;">
+    <div style="font-size:9px; color:var(--gold); margin-bottom:8px; letter-spacing:1px;">
+      ⚔ &nbsp;YOUR SCORE IS SAVED!
+    </div>
+    <div style="font-size:7px; color:#666; margin-bottom:14px; line-height:2.2;">
+      PLAY AGAIN AND BEAT<br>YOUR PAST SELF!
+    </div>
+    <button class="btn btn-gold" style="font-size:12px; padding:14px;" onclick="playAgain()">
+      ⚡ &nbsp;PLAY AGAIN
+    </button>
+  </div>
+</div>
+
+<!-- ████ TOURNAMENT OVERLAY ████ -->
+<div id="tournament-overlay" class="overlay" style="display:none;">
+  <div class="popup-sheet">
+    <div class="panel-gold pop-in" id="t-panel">
+
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="font-size:36px;" id="t-trophy">🏆</div>
+        <div style="font-size:13px; letter-spacing:3px; margin:6px 0;" id="t-title">RESULTS</div>
+        <div style="font-size:7px; color:#555;" id="t-subtitle">SESSION #1</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="versus-grid">
+        <div class="vc you">
+          <div class="vc-lbl">YOU NOW</div>
+          <div class="vc-name" id="t-you-name">—</div>
+          <div class="vc-time" id="t-you-time">--:--</div>
+          <div class="vc-acc"  id="t-you-acc">--/20</div>
+        </div>
+        <div style="text-align:center; font-size:16px; color:#444;">⚔</div>
+        <div class="vc past">
+          <div class="vc-lbl">FROM THE PAST</div>
+          <div class="vc-name" id="t-past-name">— 👻</div>
+          <div class="vc-time" id="t-past-time">--:--</div>
+          <div class="vc-acc"  id="t-past-acc">--/20</div>
+        </div>
+      </div>
+
+      <div id="t-message" style="margin:12px 0; text-align:center; font-size:8px; line-height:2.4;"></div>
+      <div id="t-error-diff" style="margin-bottom:12px;"></div>
+
+      <div class="divider"></div>
+
+      <div style="font-size:7px; color:#555; margin-bottom:6px; letter-spacing:1px;">📊 &nbsp;GAME HISTORY:</div>
+      <div id="t-leaderboard"></div>
+
+      <div style="height:12px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-gold" style="font-size:10px; padding:13px;" onclick="playAgain()">▶ PLAY AGAIN</button>
+        <button class="btn btn-gray" style="font-size:10px; padding:13px;" onclick="closeTournament()">✕ CLOSE</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// STARS
+// ══════════════════════════════════════
+(function(){
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    const sz = Math.random() > 0.85 ? 2 : 1;
+    s.className = 'star';
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;` +
+      `--dur:${(2+Math.random()*4).toFixed(1)}s;--delay:${(Math.random()*5).toFixed(1)}s;` +
+      `opacity:${0.15+Math.random()*0.4};`;
+    c.appendChild(s);
+  }
+})();
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let playerName = '';
+let timerInterval = null;
+let timerSecs = 0;
+let questions = [];
+let qIndex = 0;
+let correct = 0;
+let wrong = 0;
+let streak = 0;
+let sessionErrors = {};
+let answered = false;
+let answerStr = '';
+let hintTimer = null;
+let hintVisible = false;
+let answerTimer = null;
+const TOTAL = 20;
+
+// ══════════════════════════════════════
+// AUDIO
+// ══════════════════════════════════════
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function tone(freq, dur, type='square', vol=0.08) {
+  try {
+    const ctx = getAudio();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+function sfxTap()      { tone(440, 0.04, 'square', 0.04); }
+function sfxCorrect()  { tone(523,0.08); setTimeout(()=>tone(784,0.1),90); }
+function sfxWrong()    { tone(180,0.22,'sawtooth',0.06); }
+function sfxStreak()   { [784,880,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.1),i*80)); }
+function sfxComplete() { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.15),i*130)); }
+
+// ══════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════
+function storKey() { return 'mq_' + playerName.toLowerCase().replace(/\s+/g,'_'); }
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(storKey()) || '{"sessions":[]}'); }
+  catch(e) { return {sessions:[]}; }
+}
+function saveData(d) { localStorage.setItem(storKey(), JSON.stringify(d)); }
+function pushSession(s) { const d = loadData(); d.sessions.push(s); saveData(d); return d; }
+
+// ══════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════
+function showScreen(id) {
+  ['screen-name','screen-game','screen-first'].forEach(s => {
+    const el = document.getElementById(s);
+    el.style.display = 'none';
+    el.classList.remove('active');
+  });
+  const el = document.getElementById(id);
+  el.style.display = id === 'screen-game' ? 'flex' : 'flex';
+  el.classList.add('active');
+  if (id === 'screen-game') el.style.flexDirection = 'column';
+}
+
+// ══════════════════════════════════════
+// NAME SCREEN
+// ══════════════════════════════════════
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startNewPlayer();
+});
+
+function startNewPlayer() {
+  const inp = document.getElementById('name-input');
+  const val = inp.value.trim().toUpperCase().slice(0,12);
+  if (!val) {
+    inp.style.borderColor = 'var(--red)';
+    inp.classList.add('shake');
+    setTimeout(() => { inp.style.borderColor=''; inp.classList.remove('shake'); }, 700);
+    return;
+  }
+  playerName = val;
+  showScreen('screen-game');
+  startGame();
+}
+
+// ══════════════════════════════════════
+// KEYPAD
+// ══════════════════════════════════════
+document.querySelectorAll('.kbtn').forEach(btn => {
+  // Touch events for snappy response
+  btn.addEventListener('touchstart', e => {
+    e.preventDefault();
+    btn.classList.add('pressed');
+    handleKey(btn.dataset.key);
+  }, {passive: false});
+  btn.addEventListener('touchend', e => {
+    e.preventDefault();
+    setTimeout(() => btn.classList.remove('pressed'), 120);
+  }, {passive: false});
+  // Mouse fallback
+  btn.addEventListener('mousedown', e => {
+    btn.classList.add('pressed');
+    handleKey(btn.dataset.key);
+  });
+  btn.addEventListener('mouseup', () => {
+    setTimeout(() => btn.classList.remove('pressed'), 120);
+  });
+});
+
+// Physical keyboard support too
+document.addEventListener('keydown', e => {
+  if (document.getElementById('screen-game').classList.contains('active')) {
+    if (e.key >= '0' && e.key <= '9') handleKey(e.key);
+    else if (e.key === 'Backspace') handleKey('del');
+    else if (e.key === 'Enter') handleKey('ok');
+  }
+});
+
+function handleKey(key) {
+  if (answered) return;
+  sfxTap();
+  resetHintTimer();
+  if (key === 'del') {
+    answerStr = answerStr.slice(0, -1);
+    renderAnsDisplay();
+    return;
+  }
+  if (key === 'ok') {
+    submitAnswer();
+    return;
+  }
+  // Digit
+  if (answerStr.length >= 3) return; // max 3 digits (largest answer 81)
+  answerStr += key;
+  renderAnsDisplay();
+
+  // Auto-submit if answer matches
+  const [a,b] = questions[qIndex];
+  if (parseInt(answerStr) === a*b) {
+    submitAnswer();
+  }
+}
+
+function renderAnsDisplay() {
+  const el = document.getElementById('ans-val');
+  el.textContent = answerStr;
+  const disp = document.getElementById('ans-display');
+  disp.classList.toggle('cursor-block', answerStr === '');
+}
+
+// ══════════════════════════════════════
+// GAME
+// ══════════════════════════════════════
+function genQuestions() {
+  const pairs = [];
+  for (let a=2; a<=9; a++) for (let b=2; b<=9; b++) pairs.push([a,b]);
+  for (let i=pairs.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [pairs[i],pairs[j]] = [pairs[j],pairs[i]];
+  }
+  return pairs.slice(0, TOTAL);
+}
+
+function startGame() {
+  questions = genQuestions();
+  qIndex=0; correct=0; wrong=0; streak=0;
+  sessionErrors={}; answered=false; answerStr='';
+  clearInterval(timerInterval);
+  timerSecs=0; updateTimer();
+  timerInterval = setInterval(()=>{ timerSecs++; updateTimer(); }, 1000);
+  renderQuestion();
+  // Scroll game area to top
+  document.getElementById('game-area').scrollTop = 0;
+}
+
+function updateTimer() {
+  const m = String(Math.floor(timerSecs/60)).padStart(2,'0');
+  const s = String(timerSecs%60).padStart(2,'0');
+  document.getElementById('g-timer').textContent = m+':'+s;
+}
+
+function renderQuestion() {
+  const [a,b] = questions[qIndex];
+  document.getElementById('q-text').textContent = a+' × '+b+' = ?';
+  answerStr = '';
+  document.getElementById('ans-val').textContent = '';
+  const disp = document.getElementById('ans-display');
+  disp.className = 'ans-display cursor-block';
+  document.getElementById('g-feedback').textContent = '';
+  document.getElementById('g-feedback').style.color = '';
+  document.getElementById('g-counter').textContent = (qIndex+1)+' / '+TOTAL;
+  document.getElementById('g-correct').textContent = '✓ '+correct;
+  document.getElementById('g-wrong').textContent   = '✗ '+wrong;
+  document.getElementById('g-streak').textContent  = streak>=3 ? streak+' 🔥' : streak;
+  document.getElementById('g-progress').style.width = (qIndex/TOTAL*100)+'%';
+  document.getElementById('q-panel').style.background = '';
+  answered = false;
+  clearHint();
+  startHintTimer();
+}
+
+function submitAnswer() {
+  if (answered || answerStr === '') return;
+  const val = parseInt(answerStr);
+  if (isNaN(val)) return;
+  const [a,b] = questions[qIndex];
+  const ans = a*b;
+  answered = true;
+  clearHintTimer();
+
+  const disp = document.getElementById('ans-display');
+  disp.classList.remove('cursor-block');
+
+  if (val === ans) {
+    correct++; streak++;
+    disp.classList.add('correct-bg');
+    document.getElementById('q-panel').style.background = 'rgba(93,252,93,0.1)';
+    const msgs = ['CORRECT! ✓','EXCELLENT! ✓','KEEP IT UP! ✓','SUPER! ✓','WELL DONE! ✓','AWESOME! ✓'];
+    const fb = document.getElementById('g-feedback');
+    if (streak >= 3) {
+      fb.textContent = '🔥 STREAK '+streak+'!';
+      fb.style.color = 'var(--gold)';
+      sfxStreak();
+    } else {
+      fb.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+      fb.style.color = 'var(--green)';
+      sfxCorrect();
+    }
+    setTimeout(nextQ, 550);
+  } else {
+    wrong++; streak=0;
+    const key = a+'×'+b;
+    sessionErrors[key] = (sessionErrors[key]||0)+1;
+    disp.classList.add('wrong-bg');
+    disp.classList.add('shake');
+    setTimeout(()=>disp.classList.remove('shake'), 300);
+    document.getElementById('q-panel').style.background = 'rgba(255,68,68,0.08)';
+    const fb = document.getElementById('g-feedback');
+    fb.textContent = '✗ WRONG.  ANSWER: '+ans;
+    fb.style.color = 'var(--red)';
+    // Show correct answer in display
+    document.getElementById('ans-val').textContent = ans;
+    sfxWrong();
+    setTimeout(nextQ, 1200);
+  }
+}
+
+function nextQ() {
+  qIndex++;
+  if (qIndex >= TOTAL) endGame();
+  else renderQuestion();
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  sfxComplete();
+  const session = {
+    ts: Date.now(),
+    date: new Date().toLocaleDateString('en-US'),
+    time: timerSecs,
+    correct, wrong,
+    total: TOTAL,
+    errors: {...sessionErrors}
+  };
+  const data = pushSession(session);
+  if (data.sessions.length === 1) showFirstResult(session);
+  else showTournament(session, data.sessions);
+}
+
+// ══════════════════════════════════════
+// FIRST RESULT
+// ══════════════════════════════════════
+function showFirstResult(s) {
+  const acc = Math.round(s.correct/s.total*100);
+  document.getElementById('fr-time').textContent    = fmt(s.time);
+  document.getElementById('fr-acc').textContent     = acc+'%';
+  document.getElementById('fr-correct').textContent = s.correct+'/20';
+  document.getElementById('fr-wrong').textContent   = s.wrong;
+  document.getElementById('fr-trophy').textContent  = acc===100?'🌟':acc>=80?'🏆':acc>=60?'🥈':'🥉';
+
+  const errKeys = Object.keys(s.errors);
+  const errDiv  = document.getElementById('fr-errors');
+  if (errKeys.length === 0) {
+    errDiv.innerHTML = '<div style="font-size:8px;color:var(--green);text-align:center;padding:6px;">🌟 ZERO MISTAKES! PERFECT!</div>';
+  } else {
+    errDiv.innerHTML = '<div style="font-size:7px;color:#555;margin-bottom:6px;letter-spacing:1px;">PRACTICE THESE:</div>'
+      + '<div class="error-list">'+errKeys.map(k=>`<div class="etag">${k}</div>`).join('')+'</div>';
+  }
+  showScreen('screen-first');
+}
+
+// ══════════════════════════════════════
+// TOURNAMENT
+// ══════════════════════════════════════
+function showTournament(cur, all) {
+  const prev = all.slice(0,-1);
+  const best = prev.reduce((b,s)=>{
+    if (!b) return s;
+    if (s.correct > b.correct) return s;
+    if (s.correct === b.correct && s.time < b.time) return s;
+    return b;
+  }, null);
+
+  const timeDiff = best.time - cur.time;
+  const accDiff  = cur.correct - best.correct;
+  const isWin    = accDiff > 0 || (accDiff===0 && timeDiff>0);
+  const isTie    = accDiff===0 && timeDiff===0;
+
+  document.getElementById('t-trophy').textContent   = isWin?'🏆':isTie?'🤝':'💪';
+  document.getElementById('t-title').textContent    = isWin?'YOU GREW!':isTie?"TIE GAME!":"DON'T GIVE UP!";
+  document.getElementById('t-subtitle').textContent = `SESSION #${all.length}`;
+
+  document.getElementById('t-you-name').textContent  = playerName;
+  document.getElementById('t-you-time').textContent  = fmt(cur.time);
+  document.getElementById('t-you-acc').textContent   = cur.correct+'/20 ✓';
+  document.getElementById('t-past-name').textContent = playerName+' 👻';
+  document.getElementById('t-past-time').textContent = fmt(best.time);
+  document.getElementById('t-past-acc').textContent  = best.correct+'/20 ✓';
+
+  let msg = '';
+  if (isTie) {
+    msg = `<span style="color:var(--gold);">PERFECT TIE!<br>SAME AS YOUR PAST SELF!</span>`;
+  } else if (isWin) {
+    const parts = [];
+    if (timeDiff>0) parts.push(`<span style="color:var(--green);">${timeDiff} SEC FASTER</span>`);
+    if (accDiff>0)  parts.push(`<span style="color:var(--green);">${accDiff} MORE CORRECT</span>`);
+    msg = `🌟 PAST ${playerName} IS DEFEATED!<br>YOU ARE ${parts.join(' AND ')}!<br><span style="color:var(--gold);">AMAZING — YOU ARE GROWING!</span>`;
+  } else {
+    const parts = [];
+    if (timeDiff<0) parts.push(`<span style="color:var(--red);">${Math.abs(timeDiff)} SEC FASTER</span>`);
+    if (accDiff<0)  parts.push(`<span style="color:var(--red);">${Math.abs(accDiff)} MORE CORRECT</span>`);
+    const fixed    = Object.keys(best.errors||{}).filter(k=>!cur.errors[k]);
+    const regressed= Object.keys(cur.errors||{}).filter(k=>!best.errors?.[k]);
+    let extra = '';
+    if (fixed.length)     extra += `<br><span style="color:var(--green);font-size:7px;">FIXED: ${fixed.join(', ')}</span>`;
+    if (regressed.length) extra += `<br><span style="color:var(--red);font-size:7px;">NEW MISTAKES: ${regressed.join(', ')}</span>`;
+    msg = `💪 PAST ${playerName} WAS ${parts.join(' AND ')}...<br><span style="color:var(--gold);">BUT YOU CAN DO IT! TRY AGAIN!</span>${extra}`;
+  }
+  document.getElementById('t-message').innerHTML = msg;
+
+  // Error diff
+  const prevErrs = best.errors||{}, curErrs = cur.errors||{};
+  const allKeys  = [...new Set([...Object.keys(prevErrs),...Object.keys(curErrs)])];
+  let errHtml = '';
+  if (allKeys.length > 0) {
+    errHtml = '<div style="font-size:7px;color:#555;margin-bottom:5px;letter-spacing:1px;">MISTAKE ANALYSIS:</div><div class="error-list">';
+    allKeys.forEach(k=>{
+      const p=prevErrs[k]||0, c2=curErrs[k]||0;
+      const cls = c2<p?'improved':c2>p?'worse':'';
+      const icon = c2<p?' ↓':c2>p?' ↑':'';
+      errHtml += `<div class="etag ${cls}">${k}${icon}</div>`;
+    });
+    errHtml += '</div>';
+  } else {
+    errHtml = '<div style="font-size:8px;color:var(--green);text-align:center;padding:6px;">🌟 ZERO MISTAKES — PERFECT ROUND!</div>';
+  }
+  document.getElementById('t-error-diff').innerHTML = errHtml;
+
+  // Leaderboard
+  const sorted = [...all].sort((a,b)=>b.correct-a.correct||a.time-b.time);
+  const medals = ['🥇','🥈','🥉','4.','5.','6.','7.'];
+  let lb = '';
+  sorted.slice(0,7).forEach((s,i)=>{
+    const isCur = s.ts===cur.ts;
+    const acc2  = Math.round(s.correct/s.total*100);
+    lb += `<div class="lb-row ${isCur?'lb-cur':i===0?'lb-top':''}">
+      <span style="font-size:13px;">${medals[i]||'·'}</span>
+      <span style="flex:1;font-size:7px;color:#777;">${s.date}</span>
+      <span style="color:var(--gold);min-width:40px;">${fmt(s.time)}</span>
+      <span style="color:var(--green);min-width:32px;">${s.correct}/20</span>
+      <span style="color:#777;">${acc2}%</span>
+      ${isCur?'<span style="color:var(--gold);font-size:7px;">◀ YOU</span>':''}
+    </div>`;
+  });
+  document.getElementById('t-leaderboard').innerHTML = lb;
+
+  const tp = document.getElementById('t-panel');
+  tp.className = (isWin ? 'panel-gold' : 'panel') + ' pop-in';
+
+  document.getElementById('tournament-overlay').style.display = 'flex';
+}
+
+function closeTournament() {
+  document.getElementById('tournament-overlay').style.display = 'none';
+}
+
+function playAgain() {
+  document.getElementById('tournament-overlay').style.display = 'none';
+  showScreen('screen-game');
+  startGame();
+}
+
+// ══════════════════════════════════════
+// HINT SYSTEM
+// ══════════════════════════════════════
+function startHintTimer() {
+  clearHintTimer();
+  hintVisible = false;
+  hintTimer = setTimeout(() => {
+    if (!answered) document.getElementById('hint-btn-wrap').style.display = 'block';
+  }, 6000);
+}
+
+function clearHintTimer() {
+  clearTimeout(hintTimer);
+  hintTimer = null;
+}
+
+function resetHintTimer() {
+  if (!hintVisible && !answered) {
+    clearHintTimer();
+    hintTimer = setTimeout(() => {
+      if (!answered) document.getElementById('hint-btn-wrap').style.display = 'block';
+    }, 6000);
+  }
+}
+
+function clearHint() {
+  clearHintTimer();
+  clearTimeout(answerTimer); answerTimer = null;
+  const bw = document.getElementById('hint-btn-wrap');
+  const hp = document.getElementById('hint-panel');
+  const rb = document.getElementById('reveal-btn-wrap');
+  if (bw) bw.style.display = 'none';
+  if (hp) { hp.style.display = 'none'; hp.innerHTML = ''; }
+  if (rb) rb.style.display = 'none';
+  hintVisible = false;
+}
+
+function showHint() {
+  if (answered) return;
+  hintVisible = true;
+  clearHintTimer();
+  document.getElementById('hint-btn-wrap').style.display = 'none';
+
+  const [a, b] = questions[qIndex];
+  const COLORS = ['#5dfc5d','#ffd700','#44aaff','#ff9944','#ff44cc','#aa44ff','#ff4444','#44ffdd'];
+
+  let gridHtml = '<div style="display:inline-block;">';
+  for (let row = 0; row < b; row++) {
+    const color = COLORS[row % COLORS.length];
+    gridHtml += `<div class="hint-grid-row">`;
+    for (let col = 0; col < a; col++) {
+      gridHtml += `<div class="hint-block" style="background:${color};"></div>`;
+    }
+    gridHtml += `<span style="font-size:7px;color:${color};margin-left:4px;">${a}</span>`;
+    gridHtml += '</div>';
+  }
+  gridHtml += '</div>';
+
+  const addStr = Array(b).fill(a).join(' + ') + ' = ?';
+
+  const panel = document.getElementById('hint-panel');
+  panel.innerHTML = `
+    <div class="panel" style="border-color:var(--gold);box-shadow:4px 4px 0 var(--dark-gold),0 0 16px rgba(255,215,0,0.15);text-align:center;">
+      <div style="font-size:7px;color:var(--gold);margin-bottom:10px;letter-spacing:1px;">💡 THINK OF IT LIKE THIS:</div>
+      <div style="margin-bottom:10px;">${gridHtml}</div>
+      <div class="divider"></div>
+      <div style="font-size:7px;color:#888;margin-top:8px;line-height:2.4;word-break:break-all;">
+        ${a} × ${b} =<br><span style="color:var(--text);">${addStr}</span>
+      </div>
+    </div>`;
+  panel.style.display = 'block';
+
+  // Scroll so hint is visible
+  setTimeout(() => {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 100);
+
+  // After 15s show the "reveal answer" button
+  answerTimer = setTimeout(() => {
+    if (!answered) {
+      const rb = document.getElementById('reveal-btn-wrap');
+      rb.style.display = 'block';
+      setTimeout(() => rb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    }
+  }, 15000);
+}
+
+function revealAnswer() {
+  if (answered) return;
+  const [a, b] = questions[qIndex];
+  const ans = a * b;
+
+  wrong++;
+  const key = a+'×'+b;
+  sessionErrors[key] = (sessionErrors[key]||0) + 1;
+  streak = 0;
+  answered = true;
+  clearTimeout(answerTimer);
+  document.getElementById('reveal-btn-wrap').style.display = 'none';
+
+  // Show answer in display
+  answerStr = String(ans);
+  document.getElementById('ans-val').textContent = ans;
+  const disp = document.getElementById('ans-display');
+  disp.classList.remove('cursor-block');
+  disp.style.background = 'rgba(122,68,204,0.2)';
+  disp.style.borderColor = '#7a44cc';
+  disp.style.color = '#aa77ff';
+
+  const fb = document.getElementById('g-feedback');
+  fb.textContent = '👁 ANSWER: ' + ans + '  —  REMEMBER IT!';
+  fb.style.color = '#aa77ff';
+  document.getElementById('g-wrong').textContent = '✗ ' + wrong;
+  document.getElementById('g-streak').textContent = streak;
+
+  setTimeout(nextQ, 2000);
+}
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+function fmt(secs) {
+  return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+}
+</script>
+</body>
+</html>
