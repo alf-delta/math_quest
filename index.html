@@ -373,6 +373,59 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
 .table-btn.selected .check-mark { opacity: 1; }
 .table-btn:active { transform: translate(2px,2px); box-shadow: none; }
 
+/* ── EARNED TITLE CARD ── */
+.earned-title-card {
+  text-align: center;
+  padding: 16px;
+  margin-bottom: 14px;
+  animation: popIn 0.35s ease;
+  border-width: var(--px);
+  border-style: solid;
+}
+.earned-title-card .et-label {
+  font-size: 7px;
+  color: #666;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.earned-title-card .et-emoji { font-size: 36px; line-height: 1; margin-bottom: 8px; }
+.earned-title-card .et-name  { font-size: 13px; letter-spacing: 2px; margin-bottom: 6px; line-height: 1.6; word-break: break-word; overflow-wrap: break-word; }
+.earned-title-card .et-sub   { font-size: 7px; letter-spacing: 1px; margin-top: 4px; }
+
+/* ── WEAKNESS BLOCK ── */
+.weakness-block {
+  margin-top: 12px;
+  padding: 12px;
+  border: var(--px) solid #3a3a7a;
+  background: rgba(255,68,68,0.05);
+  animation: slideDown 0.3s ease;
+}
+.weakness-block.clean {
+  border-color: #2a4a2a;
+  background: rgba(93,252,93,0.05);
+}
+.weakness-label {
+  font-size: 7px;
+  color: #888;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.weakness-cta {
+  font-size: 7px;
+  margin-top: 10px;
+  letter-spacing: 1px;
+  line-height: 2;
+}
+.etag-diff {
+  padding: 4px 8px;
+  font-size: 8px;
+  border-width: 2px;
+  border-style: solid;
+  display: inline-block;
+  margin: 2px;
+  position: relative;
+}
+
 /* ── CHALLENGE LEVEL CARD ── */
 .challenge-card {
   border: var(--px) solid #3a3a7a;
@@ -398,12 +451,32 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
 .challenge-star  { width: 10px; height: 10px; }
 .challenge-hint  { font-size: 7px; color: #555; letter-spacing: 1px; }
 
+/* ── TOUCH ── */
+.btn, .table-btn { touch-action: manipulation; }
+
 /* ── RESPONSIVE ── */
-@media (max-width:400px) {
+@media (max-width:480px) {
   .big-title { font-size: 22px; }
   .q-text { font-size: 32px; }
-  .score-grid { grid-template-columns: 1fr; }
+  .score-grid { grid-template-columns: 1fr 1fr; }
   .versus-grid { grid-template-columns: 1fr 28px 1fr; }
+
+  /* Longer touch targets for table buttons */
+  .table-btn { padding: 14px 0 10px; }
+
+  /* Long title strings: wrap gracefully */
+  .et-name { font-size: 10px; letter-spacing: 1px; word-break: break-word; }
+  .challenge-title { font-size: 9px; letter-spacing: 1px; word-break: break-word; }
+
+  /* Leaderboard — tighten */
+  .lb-row { font-size: 7px; gap: 5px; padding: 6px 6px; }
+}
+
+@media (max-width:360px) {
+  .table-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .table-btn { font-size: 11px; }
+  .et-name { font-size: 9px; }
+  .panel, .panel-gold, .panel-red { padding: 14px; }
 }
 </style>
 </head>
@@ -565,6 +638,9 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
       <div id="fr-errors" style="margin-top:12px;"></div>
     </div>
 
+    <!-- Earned title -->
+    <div id="fr-title-card" style="width:100%; margin-bottom:14px;"></div>
+
     <div class="panel-gold" style="text-align:center;">
       <div style="font-size:10px; color:var(--gold); margin-bottom:8px; letter-spacing:1px;">
         ⚔ &nbsp;YOUR SCORE IS SAVED!
@@ -611,10 +687,13 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
         </div>
       </div>
 
+      <!-- Earned title -->
+      <div id="t-title-card" style="margin:14px 0;"></div>
+
       <!-- Result message -->
       <div id="t-message" style="margin:14px 0; text-align:center; font-size:9px; line-height:2.2;"></div>
 
-      <!-- Error diff -->
+      <!-- Error diff + weakness spotlight -->
       <div id="t-error-diff" style="margin-bottom:14px;"></div>
 
       <div class="divider"></div>
@@ -1014,6 +1093,127 @@ function endGame() {
 }
 
 // ══════════════════════════════════════════
+// TITLE & WEAKNESS SYSTEM
+// ══════════════════════════════════════════
+function pairDiff(key) {
+  const [a, b] = key.split('×').map(Number);
+  return Math.max(TABLE_DIFF[a] || 3, TABLE_DIFF[b] || 3);
+}
+
+function getEarnedTitle(acc) {
+  const lvl = getChallengeLevel();
+  const base = lvl || { title: 'MATH CADET', emoji: '🎖️', color: '#aaa' };
+  const rank  = lvl ? CHALLENGE_LEVELS.indexOf(lvl) : 0;
+
+  if (acc === 100) {
+    return {
+      emoji: '🌟',
+      name: 'LEGENDARY ' + base.title,
+      sub: 'FLAWLESS VICTORY — TITLE FULLY EARNED!',
+      color: '#ffd700',
+      border: '#ffd700',
+      shadow: '#b8860b',
+    };
+  } else if (acc >= 85) {
+    return {
+      emoji: base.emoji,
+      name: base.title,
+      sub: 'TITLE EARNED — WELL DONE!',
+      color: base.color,
+      border: base.color,
+      shadow: '#000',
+    };
+  } else if (acc >= 65) {
+    const downLvl = CHALLENGE_LEVELS[Math.max(1, rank - 1)];
+    return {
+      emoji: '💪',
+      name: (downLvl?.title || base.title) + ' IN TRAINING',
+      sub: 'CLOSE! FIX YOUR WEAK SPOTS TO CLAIM THE FULL TITLE!',
+      color: '#aaa',
+      border: '#3a3a7a',
+      shadow: '#000',
+    };
+  } else if (acc >= 45) {
+    return {
+      emoji: '🔰',
+      name: base.title + ' CADET',
+      sub: 'KEEP PRACTICING — THE TITLE AWAITS YOU!',
+      color: '#888',
+      border: '#3a3a7a',
+      shadow: '#000',
+    };
+  } else {
+    return {
+      emoji: '🎖️',
+      name: 'MATH CADET',
+      sub: 'START SMALL, GROW BIG. YOU CAN DO IT!',
+      color: '#777',
+      border: '#3a3a7a',
+      shadow: '#000',
+    };
+  }
+}
+
+function renderTitleCard(acc) {
+  const t = getEarnedTitle(acc);
+  return `<div class="earned-title-card" style="border-color:${t.border};box-shadow:4px 4px 0 ${t.shadow},0 0 18px ${t.border}33;">
+    <div class="et-label">TITLE EARNED:</div>
+    <div class="et-emoji">${t.emoji}</div>
+    <div class="et-name" style="color:${t.color};">${t.name}</div>
+    <div class="et-sub" style="color:${t.color}88;">${t.sub}</div>
+  </div>`;
+}
+
+function renderWeaknessBlock(errors, prevErrors) {
+  const errKeys = Object.keys(errors);
+  if (errKeys.length === 0) {
+    const lvl = getChallengeLevel();
+    const msg = lvl ? `PERFECT RUN AS A ${lvl.title}!<br>TRY AN EVEN HARDER CHALLENGE NEXT TIME!` : 'ZERO MISTAKES — INCREDIBLE!';
+    return `<div class="weakness-block clean">
+      <div class="weakness-label">⚡ WEAKNESS SCAN:</div>
+      <div style="font-size:9px;color:var(--green);text-align:center;padding:4px;line-height:2;">🌟 ${msg}</div>
+    </div>`;
+  }
+
+  // Sort by difficulty desc, then count desc
+  const sorted = errKeys.sort((a, b) => {
+    const dDiff = pairDiff(b) - pairDiff(a);
+    return dDiff !== 0 ? dDiff : (errors[b] - errors[a]);
+  });
+
+  const DIFF_LABELS = { 1:'EASY', 2:'MEDIUM', 3:'TRICKY', 4:'HARD', 5:'BEAST' };
+  let tags = '';
+  sorted.forEach(k => {
+    const d = pairDiff(k);
+    const col = DIFF_COLOR[d];
+    const prev = prevErrors ? (prevErrors[k] || 0) : null;
+    const cur  = errors[k];
+    let icon = '';
+    if (prev !== null) icon = cur < prev ? ' ↓' : cur > prev ? ' ↑' : '';
+    tags += `<span class="etag-diff" style="border-color:${col};color:${col};background:${col}18;">
+      ${k}${icon} <span style="font-size:6px;color:${col}88;">${DIFF_LABELS[d]}</span>
+    </span>`;
+  });
+
+  // Motivational CTA based on hardest mistake
+  const hardest = pairDiff(sorted[0]);
+  const ctas = [
+    'PRACTICE THESE AND YOUR TITLE IS WITHIN REACH!',
+    'CONQUER THESE — THEN YOU RULE THE TIMES TABLES!',
+    'THESE ARE YOUR FINAL BOSS. TRAIN. RETURN. DESTROY.',
+    'BEAST-LEVEL MISTAKES! TAME THEM AND BECOME UNSTOPPABLE!',
+    'THE HARDEST ONES BLOCK YOUR PATH TO GLORY. CRUSH THEM!',
+  ];
+  const cta = ctas[hardest - 1];
+
+  return `<div class="weakness-block">
+    <div class="weakness-label">⚠ YOUR WEAK SPOTS:</div>
+    <div>${tags}</div>
+    <div class="weakness-cta" style="color:#ff9944;">${cta}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
 // FIRST RESULT
 // ══════════════════════════════════════════
 function showFirstResult(s) {
@@ -1024,14 +1224,8 @@ function showFirstResult(s) {
   document.getElementById('fr-wrong').textContent   = s.wrong;
   document.getElementById('fr-trophy').textContent  = acc===100 ? '🌟' : acc>=80 ? '🏆' : acc>=60 ? '🥈' : '🥉';
 
-  const errKeys = Object.keys(s.errors);
-  const errDiv  = document.getElementById('fr-errors');
-  if (errKeys.length === 0) {
-    errDiv.innerHTML = '<div style="font-size:9px;color:var(--green);text-align:center;padding:8px;">🌟 ZERO MISTAKES! PERFECT!</div>';
-  } else {
-    errDiv.innerHTML = '<div style="font-size:7px;color:#666;margin-bottom:6px;letter-spacing:1px;">PRACTICE THESE:</div>'
-      + '<div class="error-list">' + errKeys.map(k=>`<div class="etag">${k}</div>`).join('') + '</div>';
-  }
+  document.getElementById('fr-errors').innerHTML = renderWeaknessBlock(s.errors, null);
+  document.getElementById('fr-title-card').innerHTML = renderTitleCard(acc);
   showScreen('screen-first');
 }
 
@@ -1088,24 +1282,12 @@ function showTournament(cur, all) {
   }
   document.getElementById('t-message').innerHTML = msg;
 
-  // Error diff
-  const prevErrs = best.errors || {};
-  const curErrs  = cur.errors  || {};
-  const allKeys  = [...new Set([...Object.keys(prevErrs),...Object.keys(curErrs)])];
-  let errHtml = '';
-  if (allKeys.length > 0) {
-    errHtml = '<div style="font-size:7px;color:#666;margin-bottom:6px;letter-spacing:1px;">MISTAKE ANALYSIS:</div><div class="error-list">';
-    allKeys.forEach(k => {
-      const p = prevErrs[k]||0, c2 = curErrs[k]||0;
-      const cls = c2 < p ? 'improved' : c2 > p ? 'worse' : '';
-      const icon = c2 < p ? ' ↓' : c2 > p ? ' ↑' : '';
-      errHtml += `<div class="etag ${cls}">${k}${icon}</div>`;
-    });
-    errHtml += '</div>';
-  } else {
-    errHtml = '<div style="font-size:9px;color:var(--green);text-align:center;padding:8px;">🌟 ZERO MISTAKES — PERFECT ROUND!</div>';
-  }
-  document.getElementById('t-error-diff').innerHTML = errHtml;
+  // Earned title card
+  const acc = Math.round(cur.correct/cur.total*100);
+  document.getElementById('t-title-card').innerHTML = renderTitleCard(acc);
+
+  // Weakness spotlight (comparing cur vs best)
+  document.getElementById('t-error-diff').innerHTML = renderWeaknessBlock(cur.errors || {}, best.errors || {});
 
   // Leaderboard
   const sorted = [...all].sort((a,b) => b.correct-a.correct || a.time-b.time);
